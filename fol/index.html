@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d12">
+<title>Fol</title>
+<!-- FOL - bisedë pa numër telefoni. Created by NEESSS -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#0d0d12;--card:#17171f;--card2:#20202b;--line:#2a2a36;--red:#e41e20;--red2:#ff4b4d;--txt:#f2f2f7;--mut:#9a9aae;--me:#c8161b;--them:#262632;--blue:#4fb3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;justify-content:center}
+#app{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.view{display:none;flex-direction:column;height:100%;min-height:0}
+.view.on{display:flex}
+button{font-family:inherit;cursor:pointer}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:800;font-size:17px;color:#fff;background:var(--red);width:100%}
+.btn:active{opacity:.8}
+.btn.ghost{background:var(--card2)}
+.btn.sm{width:auto;padding:9px 14px;font-size:14px;border-radius:11px}
+.btn.green{background:#1f9d55}
+input,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:14px;font-size:16px;font-family:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--red)}
+label.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut);margin:10px 0;text-align:left}
+label.ck input{width:20px;height:20px;flex:none;margin-top:1px}
+.err{color:#ff6b6b;font-weight:700;min-height:22px;margin:8px 0;font-size:14px}
+.muted{color:var(--mut)}
+a{color:var(--red2)}
+/* hyrja */
+#auth{padding:28px 22px;justify-content:center;overflow:auto}
+.logo{font-size:64px;font-weight:900;letter-spacing:-2px;text-align:center;line-height:1}
+.logo span{color:var(--red)}
+.tagline{text-align:center;color:var(--mut);margin:8px 0 22px}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);padding:11px;border-radius:11px;font-weight:800;font-size:15px}
+.seg button.on{background:var(--red);color:#fff}
+.f{margin:8px 0}
+.credit{text-align:center;font-size:12px;color:var(--mut);margin-top:18px;font-weight:700}
+.credit b{color:#ff2d2d;background:#000;padding:2px 7px;border-radius:6px;letter-spacing:1px}
+/* koka */
+.hdr{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line);min-height:62px}
+.hdr h1{font-size:26px;margin:0;font-weight:900;flex:1;letter-spacing:-1px}
+.hdr h1 span{color:var(--red)}
+.ib{background:none;border:0;color:var(--txt);font-size:22px;width:40px;height:40px;border-radius:12px;position:relative}
+.ib:active{background:var(--card2)}
+.badge{position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:10px;font-size:11px;font-weight:800;min-width:18px;height:18px;line-height:18px;padding:0 5px}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:13px 4px;font-weight:800;font-size:15px;border-bottom:3px solid transparent;position:relative}
+.tabs button.on{color:var(--txt);border-color:var(--red)}
+.tabs .badge{top:6px;right:14%}
+.scroll{flex:1;overflow-y:auto;min-height:0}
+.pane{display:none}.pane.on{display:block}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #1d1d27}
+.row:active{background:var(--card)}
+.av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex:none;position:relative;color:#fff}
+.av .on{position:absolute;bottom:1px;right:1px;width:13px;height:13px;border-radius:50%;background:#2bd46a;border:2px solid var(--bg)}
+.rc{flex:1;min-width:0}
+.rn{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.rt{font-size:12px;color:var(--mut);text-align:right}
+.un{background:var(--red);color:#fff;border-radius:12px;font-size:12px;font-weight:800;padding:2px 8px;margin-top:4px;display:inline-block}
+.empty{text-align:center;color:var(--mut);padding:50px 24px;line-height:1.5}
+.empty .e{font-size:54px}
+.addbox{padding:14px 16px;display:flex;gap:8px;border-bottom:1px solid var(--line)}
+.addbox input{padding:12px}
+.mycode{margin:14px 16px;background:var(--card);border-radius:16px;padding:14px;text-align:center}
+.mycode b{font-size:24px;color:var(--red2)}
+/* biseda */
+#chat .hdr .rc{cursor:pointer}
+#msgs{flex:1;overflow-y:auto;padding:12px 10px 6px;min-height:0;background:radial-gradient(circle at 20% 10%,#16161f,#0d0d12 60%)}
+.day{text-align:center;margin:10px 0}
+.day span{background:var(--card2);color:var(--mut);font-size:12px;padding:4px 10px;border-radius:10px;font-weight:700}
+.m{display:flex;margin:3px 0}
+.m.me{justify-content:flex-end}
+.b{max-width:78%;padding:8px 11px 6px;border-radius:18px;background:var(--them);font-size:15.5px;line-height:1.35;word-wrap:break-word;white-space:pre-wrap;position:relative}
+.m.me .b{background:var(--me);border-bottom-right-radius:6px}
+.m.them .b{border-bottom-left-radius:6px}
+.meta{font-size:11px;opacity:.75;text-align:right;margin-top:3px;white-space:nowrap}
+.tick{margin-left:3px}.tick.read{color:var(--blue);opacity:1}
+.b img{display:block;max-width:240px;max-height:300px;border-radius:12px;margin-bottom:2px;cursor:zoom-in}
+.voice{display:flex;align-items:center;gap:9px;min-width:190px}
+.voice button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:16px}
+.voice .wave{flex:1;height:26px;display:flex;align-items:center;gap:2px}
+.voice .wave i{flex:1;background:rgba(255,255,255,.55);border-radius:2px}
+.voice .wave i.pl{background:#fff}
+.bar{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.bar textarea{resize:none;max-height:120px;padding:11px 14px;border-radius:22px;min-height:44px}
+.round{width:46px;height:46px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:20px;flex:none}
+.round.g{background:var(--card2)}
+.rec{display:none;flex:1;align-items:center;gap:10px;color:var(--red2);font-weight:800}
+.rec.on{display:flex}
+.rec .dotr{width:12px;height:12px;border-radius:50%;background:var(--red);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.blocked{padding:16px;text-align:center;color:var(--mut);background:var(--card)}
+/* dritaret */
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:20}
+.sheet.on{display:flex}
+.sheet .in{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:85%;overflow:auto}
+.sheet h3{margin:4px 0 12px;font-size:20px}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);border:0;color:var(--txt);padding:15px;border-radius:13px;margin:7px 0;font-size:16px;font-weight:700}
+.opt.red{color:#ff6b6b}
+#viewer{position:absolute;inset:0;background:#000;z-index:30;display:none;align-items:center;justify-content:center}
+#viewer.on{display:flex}
+#viewer img{max-width:100%;max-height:100%}
+#toast{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:#000;border:1px solid var(--red);padding:10px 16px;border-radius:12px;font-weight:700;z-index:40;display:none;max-width:90%;text-align:center}
+.policy{font-size:14px;line-height:1.55;color:#cfcfdc}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ============ HYRJA / REGJISTRIMI ============ -->
+<div id="auth" class="view">
+  <div class="logo">F<span>o</span>l</div>
+  <div class="tagline">Bisedo me shokët, pa numër telefoni</div>
+  <div class="seg"><button id="tLogin" class="on">Hyr</button><button id="tReg">Krijo llogari</button></div>
+  <div class="f"><input id="aUser" placeholder="Emri i përdoruesit (p.sh. neesss)" autocapitalize="none" autocomplete="username" maxlength="20"></div>
+  <div class="f" id="nameRow" style="display:none"><input id="aName" placeholder="Emri yt (si të shohin të tjerët)" maxlength="30"></div>
+  <div class="f"><input id="aPass" type="password" placeholder="Fjalëkalimi (min. 6 shenja)" autocomplete="current-password"></div>
+  <div id="regExtra" style="display:none">
+    <label class="ck"><input type="checkbox" id="aAge"> Jam 13 vjeç ose më i madh.</label>
+    <label class="ck"><input type="checkbox" id="aTerms"> Pranoj <a href="#" id="showPolicy">rregullat dhe privatësinë</a>. E di që fjalëkalimi s'mund të rikthehet nëse e harroj.</label>
+  </div>
+  <div class="err" id="aErr"></div>
+  <button class="btn" id="aGo">Hyr</button>
+  <div class="credit">Created by <b>NEESSS</b></div>
+</div>
+
+<!-- ============ EKRANI KRYESOR ============ -->
+<div id="home" class="view">
+  <div class="hdr">
+    <h1>F<span>o</span>l</h1>
+    <button class="ib" id="menuB">⚙️</button>
+  </div>
+  <div class="tabs">
+    <button data-p="pChats" class="on">Bisedat<span class="badge" id="bChats" style="display:none"></span></button>
+    <button data-p="pFriends">Shokët</button>
+    <button data-p="pReq">Kërkesat<span class="badge" id="bReq" style="display:none"></span></button>
+  </div>
+  <div class="scroll">
+    <div id="pChats" class="pane on"></div>
+    <div id="pFriends" class="pane">
+      <div class="addbox"><input id="addU" placeholder="Shto shok me emër: @emri" autocapitalize="none"><button class="btn sm" id="addB">Shto</button></div>
+      <div class="mycode"><div class="muted">Emri yt për t'u gjetur:</div><b id="myU">@</b><div style="margin-top:8px"><button class="btn sm ghost" id="shareB">📤 Ndaj me shokët</button></div></div>
+      <div id="friendList"></div>
+    </div>
+    <div id="pReq" class="pane"></div>
+  </div>
+</div>
+
+<!-- ============ BISEDA ============ -->
+<div id="chat" class="view">
+  <div class="hdr">
+    <button class="ib" id="backB">←</button>
+    <div class="av" id="cAv"></div>
+    <div class="rc"><div class="rn" id="cName"></div><div class="rl" id="cStatus"></div></div>
+    <button class="ib" id="cMenu">⋮</button>
+  </div>
+  <div id="msgs"></div>
+  <div id="blockedBar" class="blocked" style="display:none">Nuk mund të dërgosh mesazhe në këtë bisedë.</div>
+  <div class="bar" id="bar">
+    <button class="round g" id="photoB">📷</button>
+    <input type="file" id="photoIn" accept="image/*" style="display:none">
+    <textarea id="txt" rows="1" placeholder="Mesazh..."></textarea>
+    <div class="rec" id="recInfo"><i class="dotr"></i><span id="recT">0:00</span><span class="muted" style="font-weight:600">· lësho për ta dërguar</span></div>
+    <button class="round" id="sendB">🎤</button>
+  </div>
+</div>
+
+<!-- dritaret -->
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<div id="viewer"><img id="viewImg" alt=""></div>
+<div id="toast"></div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================
+   FOL - bisedë me emër përdoruesi, pa numër telefoni
+   Created by NEESSS
+   Të dhënat ruhen në Firebase (nën "fol/"), të mbrojtura me rregulla:
+   vetëm shokët e pranuar mund t'i shkruajnë njëri-tjetrit.
+   ===================================================== */
+firebase.initializeApp({
+  apiKey: "AIzaSyAuVI6L-nlkLVmTb7gsIj15r0WKnavBG6A",
+  authDomain: "kuizi-shqiptar.firebaseapp.com",
+  databaseURL: "https://kuizi-shqiptar-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "kuizi-shqiptar",
+  appId: "1:687152352975:web:bf92b3a85c01d847ae31ba"
+});
+const auth = firebase.auth(), db = firebase.database();
+const R = p => db.ref("fol/" + p);
+const SV = firebase.database.ServerValue;
+const EMAIL_DOMAIN = "@fol-neesss.app";       // emri kthehet në "email" të brendshëm, pa email të vërtetë
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[<>&"]/g, c => ({"<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;"}[c]));
+const COLORS = ["#e41e20", "#e67e22", "#d4a017", "#27ae60", "#16a085", "#2980b9", "#8e44ad", "#c0392b", "#d35400", "#2c3e50"];
+const colOf = s => { let h = 0; for(const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+function avatar(el, name, online){ el.style.background = colOf(name); el.innerHTML = esc((name || "?").trim()[0] || "?").toUpperCase() + (online ? '<i class="on"></i>' : ""); }
+let toastT;
+function toast(t){ const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => e.style.display = "none", 2400); }
+function show(v){ document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === v)); }
+function fmtTime(ts){ if(!ts) return ""; const d = new Date(ts), n = new Date();
+  if(d.toDateString() === n.toDateString()) return d.toTimeString().slice(0, 5);
+  const y = new Date(Date.now() - 864e5); if(d.toDateString() === y.toDateString()) return "Dje";
+  return d.toLocaleDateString("sq", {day: "numeric", month: "short"}); }
+function fmtDay(ts){ const d = new Date(ts), n = new Date(); if(d.toDateString() === n.toDateString()) return "Sot";
+  const y = new Date(Date.now() - 864e5); if(d.toDateString() === y.toDateString()) return "Dje";
+  return d.toLocaleDateString("sq", {weekday: "long", day: "numeric", month: "long"}); }
+const cidOf = (a, b) => a < b ? a + "_" + b : b + "_" + a;
+const cleanU = s => s.trim().replace(/^@/, "").toLowerCase();
+const validU = u => /^[a-z0-9_.]{3,20}$/.test(u);
+
+/* ---------------- HYRJA ---------------- */
+let regMode = false;
+function setMode(r){
+  regMode = r;
+  $("tLogin").classList.toggle("on", !r); $("tReg").classList.toggle("on", r);
+  $("nameRow").style.display = r ? "block" : "none"; $("regExtra").style.display = r ? "block" : "none";
+  $("aGo").textContent = r ? "Krijo llogarinë" : "Hyr"; $("aErr").textContent = "";
+  $("aPass").autocomplete = r ? "new-password" : "current-password";
+}
+$("tLogin").onclick = () => setMode(false);
+$("tReg").onclick = () => setMode(true);
+$("showPolicy").onclick = e => { e.preventDefault(); showPolicy(); };
+$("aGo").onclick = async () => {
+  const u = cleanU($("aUser").value), p = $("aPass").value, err = $("aErr");
+  err.textContent = "";
+  if(!validU(u)){ err.textContent = "Emri: 3-20 shkronja të vogla, numra, _ ose ."; return; }
+  if(p.length < 6){ err.textContent = "Fjalëkalimi duhet të ketë të paktën 6 shenja."; return; }
+  $("aGo").disabled = true;
+  try{
+    if(!regMode){
+      await auth.signInWithEmailAndPassword(u + EMAIL_DOMAIN, p);
+    }else{
+      const name = $("aName").value.trim() || u;
+      if(!$("aAge").checked){ throw {msg: "Duhet të jesh 13 vjeç ose më i madh."}; }
+      if(!$("aTerms").checked){ throw {msg: "Prano rregullat për të vazhduar."}; }
+      const cred = await auth.createUserWithEmailAndPassword(u + EMAIL_DOMAIN, p);
+      const uid = cred.user.uid;
+      try{
+        await R("unames/" + u).set(uid);        // rregullat lejojnë vetëm nëse emri është i lirë
+      }catch(e){ await cred.user.delete(); throw {msg: "Ky emër është i zënë. Provo një tjetër."}; }
+      await R("users/" + uid).set({u, n: name.slice(0, 30), t: SV.TIMESTAMP, on: true});
+    }
+  }catch(e){
+    const c = e.code || "";
+    err.textContent = e.msg || (c.includes("email-already-in-use") ? "Ky emër është i zënë. Provo një tjetër." :
+      c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found") ? "Emri ose fjalëkalimi është gabim." :
+      c.includes("too-many-requests") ? "Shumë provime. Prit pak dhe provo prapë." :
+      c.includes("network") ? "S'ka internet." : "Gabim: " + (e.message || c));
+  }
+  $("aGo").disabled = false;
+};
+$("aPass").addEventListener("keydown", e => { if(e.key === "Enter") $("aGo").click(); });
+
+/* ---------------- GJENDJA ---------------- */
+let me = null, myProfile = null, users = {}, friends = {}, inbox = {}, blocks = {}, offs = [];
+function off(ref, ev, fn){ ref.on(ev, fn); offs.push(() => ref.off(ev, fn)); }
+
+auth.onAuthStateChanged(async user => {
+  offs.forEach(f => f()); offs = []; users = {}; friends = {}; inbox = {}; blocks = {};
+  if(!user){ me = null; show("auth"); return; }
+  me = user.uid;
+  const snap = await R("users/" + me).get();
+  myProfile = snap.val();
+  if(!myProfile){   // llogari pa profil (rast i rrallë)
+    const u = (user.email || "").split("@")[0];
+    myProfile = {u, n: u}; await R("users/" + me).update({u, n: u, t: SV.TIMESTAMP});
+  }
+  $("myU").textContent = "@" + myProfile.u;
+  // online / offline
+  const conn = db.ref(".info/connected");
+  off(conn, "value", s => { if(s.val()){ R("users/" + me + "/on").onDisconnect().set(false); R("users/" + me + "/t").onDisconnect().set(SV.TIMESTAMP); R("users/" + me + "/on").set(true); } });
+  off(R("friends/" + me), "value", s => { friends = s.val() || {}; Object.keys(friends).forEach(watchUser); renderFriends(); renderChats(); });
+  off(R("inbox/" + me), "value", s => { const old = inbox; inbox = s.val() || {}; Object.values(inbox).forEach(x => watchUser(x.w)); renderChats(); notifyNew(old, inbox); });
+  off(R("req/" + me), "value", s => renderReq(s.val() || {}));
+  off(R("blocks/" + me), "value", s => { blocks = s.val() || {}; renderFriends(); });
+  show("home");
+  if("Notification" in window && Notification.permission === "default") setTimeout(() => Notification.requestPermission().catch(() => {}), 3000);
+});
+const watched = {};
+function watchUser(uid){
+  if(!uid || watched[uid + me]) return; watched[uid + me] = 1;
+  off(R("users/" + uid), "value", s => { users[uid] = s.val() || {n: "Llogari e fshirë", u: "?"}; renderFriends(); renderChats(); if(cur && cur.other === uid) renderChatHeader(); });
+}
+
+/* ---------------- LISTAT ---------------- */
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === b.dataset.p));
+});
+function renderChats(){
+  const list = Object.entries(inbox).filter(([cid, x]) => x && x.w).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+  let unread = 0;
+  const el = $("pChats");
+  if(!list.length){ el.innerHTML = '<div class="empty"><div class="e">💬</div>Ende s\'ke biseda.<br>Shko te <b>Shokët</b>, shto dikë me @emër dhe fillo të flasësh!</div>'; }
+  else el.innerHTML = list.map(([cid, x]) => {
+    const u = users[x.w] || {}; unread += x.un || 0;
+    return `<div class="row" data-u="${x.w}"><div class="av" data-n="${esc(u.n || "")}" data-o="${u.on ? 1 : 0}"></div><div class="rc"><div class="rn">${esc(u.n || "...")}</div><div class="rl">${x.from === me ? "Ti: " : ""}${esc(x.l || "")}</div></div><div class="rt">${fmtTime(x.ts)}<br>${x.un ? `<span class="un">${x.un}</span>` : ""}</div></div>`;
+  }).join("");
+  el.querySelectorAll(".av").forEach(a => avatar(a, a.dataset.n, a.dataset.o === "1"));
+  el.querySelectorAll(".row").forEach(r => r.onclick = () => openChat(r.dataset.u));
+  $("bChats").style.display = unread ? "block" : "none"; $("bChats").textContent = unread;
+  document.title = unread ? `(${unread}) Fol` : "Fol";
+}
+function renderFriends(){
+  const ids = Object.keys(friends);
+  const el = $("friendList");
+  if(!ids.length){ el.innerHTML = '<div class="empty"><div class="e">👋</div>Ende s\'ke shokë.<br>Shkruaj @emrin e shokut lart, ose ndaje emrin tënd me ta.</div>'; return; }
+  el.innerHTML = ids.map(id => { const u = users[id] || {}; return `<div class="row" data-u="${id}"><div class="av" data-n="${esc(u.n || "")}" data-o="${u.on ? 1 : 0}"></div><div class="rc"><div class="rn">${esc(u.n || "...")}${blocks[id] ? " 🚫" : ""}</div><div class="rl">@${esc(u.u || "")} · ${u.on ? '<span style="color:#2bd46a">online</span>' : "parë " + fmtTime(u.t)}</div></div><div class="rt">💬</div></div>`; }).join("");
+  el.querySelectorAll(".av").forEach(a => avatar(a, a.dataset.n, a.dataset.o === "1"));
+  el.querySelectorAll(".row").forEach(r => r.onclick = () => openChat(r.dataset.u));
+}
+function renderReq(req){
+  const ids = Object.keys(req);
+  $("bReq").style.display = ids.length ? "block" : "none"; $("bReq").textContent = ids.length;
+  const el = $("pReq");
+  if(!ids.length){ el.innerHTML = '<div class="empty"><div class="e">📭</div>S\'ke kërkesa të reja.</div>'; return; }
+  el.innerHTML = ids.map(id => { const r = req[id]; return `<div class="row"><div class="av" data-n="${esc(r.n)}"></div><div class="rc"><div class="rn">${esc(r.n)}</div><div class="rl">@${esc(r.u)} do të të shtojë</div></div><button class="btn sm green" data-a="${id}">Prano</button><button class="btn sm ghost" data-d="${id}">✕</button></div>`; }).join("");
+  el.querySelectorAll(".av").forEach(a => avatar(a, a.dataset.n, false));
+  el.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.a; b.disabled = true;
+    const upd = {}; upd["friends/" + me + "/" + id] = true; upd["friends/" + id + "/" + me] = true; upd["req/" + me + "/" + id] = null;
+    try{ await R("").update(upd); toast("✅ Tani jeni shokë!"); }catch(e){ toast("Gabim: " + e.message); b.disabled = false; }
+  });
+  el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => R("req/" + me + "/" + b.dataset.d).remove());
+}
+$("addB").onclick = async () => {
+  const u = cleanU($("addU").value);
+  if(!validU(u)){ toast("Shkruaj emrin e saktë, p.sh. @neesss"); return; }
+  if(u === myProfile.u){ toast("Ky je ti 🙂"); return; }
+  const uid = (await R("unames/" + u).get()).val();
+  if(!uid){ toast("S'u gjet askush me @" + u); return; }
+  if(friends[uid]){ toast("Jeni tashmë shokë"); openChat(uid); return; }
+  // nëse ai ma ka dërguar kërkesën, pranoje menjëherë
+  try{
+    await R("req/" + uid + "/" + me).set({u: myProfile.u, n: myProfile.n, t: SV.TIMESTAMP});
+    toast("📨 Kërkesa u dërgua te @" + u); $("addU").value = "";
+  }catch(e){ toast("Nuk u dërgua kërkesa."); }
+};
+$("addU").addEventListener("keydown", e => { if(e.key === "Enter") $("addB").click(); });
+$("shareB").onclick = async () => {
+  const text = "Më shto në Fol: @" + myProfile.u + "\n" + location.href.split("#")[0];
+  try{ if(navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); toast("U kopjua! Ngjite te shokët."); } }catch(e){}
+};
+
+/* ---------------- BISEDA ---------------- */
+let cur = null;     // {other, cid, msgRef, readRef}
+const msgCache = {};
+function renderChatHeader(){
+  const u = users[cur.other] || {};
+  avatar($("cAv"), u.n || "?", u.on);
+  $("cName").textContent = u.n || "...";
+  $("cStatus").innerHTML = u.on ? '<span style="color:#2bd46a">online</span>' : (u.t ? "parë së fundmi " + fmtTime(u.t) : "@" + esc(u.u || ""));
+}
+function openChat(uid){
+  closeChat();
+  watchUser(uid);
+  const cid = cidOf(me, uid);
+  cur = {other: uid, cid, list: [], otherRead: 0};
+  renderChatHeader();
+  $("msgs").innerHTML = '<div class="empty" style="padding:30px">Duke ngarkuar...</div>';
+  const canSend = !!friends[uid] && !blocks[uid];
+  $("bar").style.display = canSend ? "flex" : "none";
+  $("blockedBar").style.display = canSend ? "none" : "block";
+  $("blockedBar").textContent = blocks[uid] ? "E ke bllokuar këtë person." : "Duhet të jeni shokë për të biseduar.";
+  show("chat");
+  const q = R("chats/" + cid).limitToLast(150);
+  cur.q = q;
+  let first = true;
+  cur.onAdd = s => { cur.list.push({id: s.key, ...s.val()}); if(!first) { renderMsgs(true); markRead(); } };
+  q.on("child_added", cur.onAdd);
+  q.once("value", () => { first = false; renderMsgs(true); markRead(); });
+  cur.readRef = R("reads/" + cid + "/" + uid);
+  cur.onRead = s => { cur.otherRead = s.val() || 0; renderMsgs(false); };
+  cur.readRef.on("value", cur.onRead);
+  location.hash = "chat";
+}
+function closeChat(){
+  if(!cur) return;
+  cur.q.off("child_added", cur.onAdd); cur.readRef.off("value", cur.onRead);
+  stopAllAudio(); cur = null;
+}
+function markRead(){
+  if(!cur || document.hidden) return;
+  R("reads/" + cur.cid + "/" + me).set(SV.TIMESTAMP).catch(() => {});
+  if(inbox[cur.cid] && inbox[cur.cid].un) R("inbox/" + me + "/" + cur.cid + "/un").set(0).catch(() => {});
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden) markRead(); });
+function renderMsgs(scroll){
+  const box = $("msgs");
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  if(!cur.list.length){ box.innerHTML = '<div class="empty"><div class="e">👋</div>Thuaj "Përshëndetje!"</div>'; return; }
+  let html = "", lastDay = "";
+  for(const m of cur.list){
+    const day = new Date(m.ts || Date.now()).toDateString();
+    if(day !== lastDay){ html += `<div class="day"><span>${fmtDay(m.ts || Date.now())}</span></div>`; lastDay = day; }
+    const mine = m.f === me;
+    let body = "";
+    if(m.k === "img") body = `<img src="${m.d}" data-img alt="foto">`;
+    else if(m.k === "voice") body = voiceHtml(m);
+    else body = esc(m.d);
+    const tick = mine ? `<span class="tick ${cur.otherRead >= (m.ts || 0) ? "read" : ""}">${cur.otherRead >= (m.ts || 0) ? "✓✓" : "✓"}</span>` : "";
+    html += `<div class="m ${mine ? "me" : "them"}"><div class="b">${body}<div class="meta">${fmtTime(m.ts)}${tick}</div></div></div>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("[data-img]").forEach(i => i.onclick = () => { $("viewImg").src = i.src; $("viewer").classList.add("on"); });
+  box.querySelectorAll("[data-v]").forEach(b => b.onclick = () => playVoice(b));
+  if(scroll || atBottom) box.scrollTop = box.scrollHeight;
+}
+$("viewer").onclick = () => $("viewer").classList.remove("on");
+$("backB").onclick = () => history.length > 1 && location.hash === "#chat" ? history.back() : (closeChat(), show("home"));
+window.addEventListener("hashchange", () => { if(location.hash !== "#chat" && cur){ closeChat(); show("home"); } });
+
+async function sendMsg(kind, data, preview){
+  if(!cur) return;
+  const other = cur.other, cid = cur.cid;
+  const msg = {f: me, k: kind, d: data, ts: SV.TIMESTAMP};
+  try{
+    await R("chats/" + cid).push(msg);
+    const upd = {};
+    upd["inbox/" + me + "/" + cid] = {w: other, l: preview, ts: SV.TIMESTAMP, from: me, un: 0};
+    upd["inbox/" + other + "/" + cid + "/w"] = me;
+    upd["inbox/" + other + "/" + cid + "/l"] = preview;
+    upd["inbox/" + other + "/" + cid + "/ts"] = SV.TIMESTAMP;
+    upd["inbox/" + other + "/" + cid + "/from"] = me;
+    upd["inbox/" + other + "/" + cid + "/un"] = SV.increment(1);
+    await R("").update(upd);
+  }catch(e){ toast("Mesazhi nuk u dërgua. " + (e.code === "PERMISSION_DENIED" ? "Mund të jesh bllokuar." : "")); }
+}
+const txt = $("txt");
+function updSendBtn(){ $("sendB").textContent = txt.value.trim() ? "➤" : "🎤"; }
+txt.addEventListener("input", () => { txt.style.height = "auto"; txt.style.height = Math.min(120, txt.scrollHeight) + "px"; updSendBtn(); });
+txt.addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey && window.innerWidth > 700){ e.preventDefault(); sendText(); } });
+function sendText(){ const t = txt.value.trim(); if(!t) return; txt.value = ""; txt.style.height = "auto"; updSendBtn(); sendMsg("text", t.slice(0, 4000), t.slice(0, 80)); }
+
+/* ---- fotot (zvogëlohen para dërgimit) ---- */
+$("photoB").onclick = () => $("photoIn").click();
+$("photoIn").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  try{
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f); });
+    const max = 1024, sc = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    let q = 0.72, data = c.toDataURL("image/jpeg", q);
+    while(data.length > 280000 && q > 0.3){ q -= 0.1; data = c.toDataURL("image/jpeg", q); }
+    sendMsg("img", data, "📷 Foto");
+  }catch(err){ toast("Foto nuk u lexua."); }
+};
+
+/* ---- mesazhet me zë (mbaje butonin) ---- */
+let rec = null, recChunks = [], recStart = 0, recTimer = 0, recCancel = false;
+async function startRec(){
+  if(rec) return;
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    const type = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+    rec = new MediaRecorder(stream, type ? {mimeType: type, audioBitsPerSecond: 24000} : {audioBitsPerSecond: 24000});
+    recChunks = []; recCancel = false;
+    rec.ondataavailable = e => e.data.size && recChunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const dur = (Date.now() - recStart) / 1000;
+      $("recInfo").classList.remove("on"); txt.style.display = ""; $("photoB").style.display = "";
+      clearInterval(recTimer); rec = null;
+      if(recCancel || dur < 0.7){ if(dur < 0.7 && !recCancel) toast("Mbaje butonin 🎤 për të folur"); return; }
+      const blob = new Blob(recChunks, {type: recChunks[0]?.type || "audio/webm"});
+      const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+      if(data.length > 390000){ toast("Mesazhi me zë është shumë i gjatë."); return; }
+      sendMsg("voice", data, "🎤 Mesazh me zë (" + Math.round(dur) + "s)");
+    };
+    rec.start(); recStart = Date.now();
+    $("recInfo").classList.add("on"); txt.style.display = "none"; $("photoB").style.display = "none";
+    recTimer = setInterval(() => { const s = Math.floor((Date.now() - recStart) / 1000); $("recT").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); if(s >= 60) stopRec(); }, 250);
+  }catch(e){ toast("Lejo mikrofonin për mesazhe me zë 🎤"); rec = null; }
+}
+function stopRec(cancel){ if(rec && rec.state !== "inactive"){ recCancel = !!cancel; rec.stop(); } }
+const sendB = $("sendB");
+sendB.addEventListener("pointerdown", e => { if(txt.value.trim()) return; e.preventDefault(); startRec(); });
+sendB.addEventListener("pointerup", e => { if(rec) stopRec(false); else if(txt.value.trim()) sendText(); });
+sendB.addEventListener("pointerleave", () => { if(rec) stopRec(false); });
+sendB.addEventListener("click", e => { if(txt.value.trim() && !rec) { /* pointerup e dërgoi */ } });
+
+function voiceHtml(m){
+  let h = 0; for(let i = 0; i < 40; i++) h = (h * 31 + (m.d.charCodeAt(200 + i * 37) || 0)) >>> 0;
+  let bars = ""; let s = h;
+  for(let i = 0; i < 26; i++){ s = (s * 1103515245 + 12345) >>> 0; bars += `<i style="height:${25 + (s % 75)}%"></i>`; }
+  return `<div class="voice"><button data-v="${m.id}">▶</button><div class="wave">${bars}</div></div>`;
+}
+let playing = null;
+function stopAllAudio(){ if(playing){ playing.a.pause(); playing.btn.textContent = "▶"; playing = null; } }
+function playVoice(btn){
+  const m = cur && cur.list.find(x => x.id === btn.dataset.v); if(!m) return;
+  if(playing && playing.btn === btn){ stopAllAudio(); return; }
+  stopAllAudio();
+  const a = new Audio(m.d); playing = {a, btn}; btn.textContent = "⏸";
+  const bars = btn.parentElement.querySelectorAll(".wave i");
+  a.ontimeupdate = () => { const p = a.duration ? a.currentTime / a.duration : 0; bars.forEach((b, i) => b.classList.toggle("pl", i / bars.length <= p)); };
+  a.onended = () => { btn.textContent = "▶"; bars.forEach(b => b.classList.remove("pl")); playing = null; };
+  a.play().catch(() => toast("Zëri nuk u luajt."));
+}
+
+/* ---------------- MENUTË ---------------- */
+function sheet(html){ $("sheetIn").innerHTML = html; $("sheet").classList.add("on"); }
+function closeSheet(){ $("sheet").classList.remove("on"); }
+$("sheet").onclick = e => { if(e.target.id === "sheet") closeSheet(); };
+$("cMenu").onclick = () => {
+  const u = users[cur.other] || {}, bl = !!blocks[cur.other];
+  sheet(`<h3>${esc(u.n || "")} <span class="muted" style="font-size:15px">@${esc(u.u || "")}</span></h3>
+    <button class="opt" id="oBlock">${bl ? "✅ Zhblloko" : "🚫 Blloko"}</button>
+    <button class="opt" id="oReport">⚠️ Raporto</button>
+    <button class="opt red" id="oRemove">👋 Hiq nga shokët</button>
+    <button class="opt" id="oClose">Mbyll</button>`);
+  $("oClose").onclick = closeSheet;
+  $("oBlock").onclick = async () => { await R("blocks/" + me + "/" + cur.other).set(bl ? null : true); closeSheet(); toast(bl ? "U zhbllokua" : "U bllokua. S'mund të të shkruajë më."); openChat(cur.other); };
+  $("oReport").onclick = () => sheet(`<h3>⚠️ Raporto</h3><p class="muted">Çka ndodhi?</p>
+    <button class="opt" data-r="spam">Spam / reklama</button><button class="opt" data-r="abuse">Ofendime ose kërcënime</button>
+    <button class="opt" data-r="inappropriate">Përmbajtje e papërshtatshme</button><button class="opt" data-r="minor">Rrezik për një fëmijë</button><button class="opt" id="oX">Anulo</button>`);
+  document.addEventListener("click", reportHandler);
+  $("oRemove").onclick = async () => { if(!confirm("Ta heq nga shokët?")) return; const upd = {}; upd["friends/" + me + "/" + cur.other] = null; upd["friends/" + cur.other + "/" + me] = null; await R("").update(upd).catch(() => {}); closeSheet(); toast("U hoq nga shokët"); closeChat(); show("home"); };
+};
+function reportHandler(e){
+  const b = e.target.closest("[data-r]"); if(e.target.id === "oX"){ closeSheet(); document.removeEventListener("click", reportHandler); return; }
+  if(!b || !cur) return;
+  document.removeEventListener("click", reportHandler);
+  const last = cur.list.filter(m => m.f === cur.other).slice(-5).map(m => m.k === "text" ? m.d.slice(0, 300) : "[" + m.k + "]");
+  R("reports").push({by: me, who: cur.other, why: b.dataset.r, t: SV.TIMESTAMP, last}).then(() => {
+    R("blocks/" + me + "/" + cur.other).set(true);
+    closeSheet(); toast("Faleminderit. U raportua dhe u bllokua."); openChat(cur.other);
+  }).catch(() => toast("Raporti nuk u dërgua."));
+}
+$("menuB").onclick = () => {
+  sheet(`<h3>⚙️ ${esc(myProfile.n)} <span class="muted" style="font-size:15px">@${esc(myProfile.u)}</span></h3>
+    <button class="opt" id="sName">✏️ Ndrysho emrin</button>
+    <button class="opt" id="sPol">📄 Rregullat dhe privatësia</button>
+    <button class="opt" id="sOut">🚪 Dil</button>
+    <button class="opt red" id="sDel">🗑️ Fshi llogarinë</button>
+    <button class="opt" id="sX">Mbyll</button>
+    <div class="credit">Created by <b>NEESSS</b></div>`);
+  $("sX").onclick = closeSheet;
+  $("sPol").onclick = showPolicy;
+  $("sOut").onclick = async () => { closeSheet(); await R("users/" + me + "/on").set(false).catch(() => {}); auth.signOut(); };
+  $("sName").onclick = async () => { const n = prompt("Emri i ri:", myProfile.n); if(n && n.trim()){ myProfile.n = n.trim().slice(0, 30); await R("users/" + me + "/n").set(myProfile.n); toast("U ndryshua"); closeSheet(); } };
+  $("sDel").onclick = deleteAccount;
+};
+async function deleteAccount(){
+  if(!confirm("Do ta fshish llogarinë dhe gjithë të dhënat e tua? Kjo s'kthehet mbrapsht.")) return;
+  const p = prompt("Shkruaj fjalëkalimin për ta konfirmuar:"); if(!p) return;
+  try{
+    const user = auth.currentUser;
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, p));
+    const upd = {};
+    for(const f of Object.keys(friends)){ upd["friends/" + f + "/" + me] = null; upd["chats/" + cidOf(me, f)] = null; }
+    for(const cid of Object.keys(inbox)) upd["chats/" + cid] = null;
+    upd["friends/" + me] = null; upd["inbox/" + me] = null; upd["req/" + me] = null; upd["blocks/" + me] = null;
+    upd["unames/" + myProfile.u] = null; upd["users/" + me] = null;
+    offs.forEach(f => f()); offs = [];
+    await R("").update(upd);
+    await user.delete();
+    closeSheet(); toast("Llogaria u fshi.");
+  }catch(e){ toast(e.code && e.code.includes("credential") ? "Fjalëkalimi gabim." : "Gabim: " + e.message); }
+}
+function showPolicy(){
+  sheet(`<h3>📄 Rregullat dhe privatësia</h3><div class="policy">
+  <p><b>Fol</b> është aplikacion bisede, i krijuar nga NEESSS.</p>
+  <p><b>Çka ruajmë:</b> emrin e përdoruesit, emrin që zgjedh, mesazhet, fotot dhe mesazhet me zë që dërgon, listën e shokëve dhe kur ishe online së fundmi. Nuk kërkojmë numër telefoni dhe nuk kërkojmë email.</p>
+  <p><b>Kush i sheh:</b> mesazhet i shohin vetëm ti dhe shoku me të cilin bisedon. Emri yt i përdoruesit dhe emri i shfaqur shihen nga përdoruesit e tjerë që të kërkojnë.</p>
+  <p><b>Rregullat:</b> vetëm për 13 vjeç e lart. Ndalohen ofendimet, kërcënimet, spam-i, përmbajtja seksuale dhe çdo gjë e paligjshme. Mund të bllokosh dhe raportosh këdo. Llogaritë që i shkelin rregullat mund të fshihen.</p>
+  <p><b>Fshirja:</b> te ⚙️ → "Fshi llogarinë" fshihen llogaria, shokët dhe bisedat e tua.</p>
+  <p>Kontakt: përmes faqes nneesss.github.io</p></div><button class="opt" onclick="closeSheet()">Mbyll</button>`);
+}
+
+/* ---------------- NJOFTIMET ---------------- */
+let notifReady = false;
+setTimeout(() => notifReady = true, 4000);
+function notifyNew(old, now){
+  if(!notifReady) return;
+  for(const [cid, x] of Object.entries(now)){
+    const o = old[cid];
+    if(x && x.from && x.from !== me && (!o || (x.ts || 0) > (o.ts || 0))){
+      if(cur && cur.cid === cid && !document.hidden) continue;
+      beep();
+      const u = users[x.w] || {};
+      if(document.hidden && "Notification" in window && Notification.permission === "granted"){
+        try{ new Notification(u.n || "Fol", {body: x.l || "Mesazh i ri", tag: cid}); }catch(e){}
+      }else if(!cur || cur.cid !== cid) toast("💬 " + (u.n || "") + ": " + (x.l || ""));
+    }
+  }
+}
+let AC;
+function beep(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 880; o.type = "sine"; g.gain.value = 0.12; g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + 0.25); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + 0.26); setTimeout(() => { const o2 = AC.createOscillator(), g2 = AC.createGain(); o2.frequency.value = 1320; g2.gain.value = 0.1; g2.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + 0.2); o2.connect(g2); g2.connect(AC.destination); o2.start(); o2.stop(AC.currentTime + 0.21); }, 120); }catch(e){} }
+</script>
+</body>
+</html>
